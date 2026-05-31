@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Agentic Forward PM — Neal Zhang</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* === CSS CUSTOM PROPERTIES (THEME) === */
+:root {
+    --bg: #FAF7F2;
+    --bg-alt: #F3EDE4;
+    --card-bg: #FFFFFF;
+    --text: #1C1917;
+    --text-secondary: #78716C;
+    --text-muted: #A8A29E;
+    --accent-terracotta: #C2410C;
+    --accent-terracotta-light: rgba(194, 65, 12, 0.08);
+    --accent-sage: #4D7C5E;
+    --accent-sage-light: rgba(77, 124, 94, 0.08);
+    --accent-amber: #D97706;
+    --accent-amber-light: rgba(217, 119, 6, 0.08);
+    --accent-indigo: #312E81;
+    --accent-indigo-light: rgba(49, 46, 129, 0.08);
+    --accent-rose: #BE123C;
+    --accent-sky: #0284C7;
+    --border: rgba(28, 25, 23, 0.08);
+    --font-display: 'Instrument Serif', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --title-size: clamp(2.5rem, 7vw, 5.5rem);
+    --h2-size: clamp(1.8rem, 4.5vw, 3.2rem);
+    --h3-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    --body-size: clamp(0.85rem, 1.4vw, 1.05rem);
+    --small-size: clamp(0.7rem, 1vw, 0.85rem);
+    --section-padding: clamp(3rem, 8vh, 6rem) clamp(1.5rem, 5vw, 4rem);
+    --content-max: 1100px;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--body-size);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* === PROGRESS BAR === */
+.progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: var(--accent-terracotta);
+    z-index: 1000; width: 0;
+    transition: width 0.1s linear;
+}
+
+/* === NAVIGATION === */
+.nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 999;
+    background: rgba(250, 247, 242, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 clamp(1.5rem, 4vw, 3rem);
+    display: flex; align-items: center; justify-content: space-between;
+    height: clamp(48px, 6vh, 60px);
+    transform: translateY(-100%);
+    transition: transform 0.4s var(--ease-out-expo);
+}
+.nav.visible { transform: translateY(0); }
+.nav-brand {
+    font-family: var(--font-display);
+    font-size: clamp(0.9rem, 1.4vw, 1.1rem);
+    color: var(--text);
+    text-decoration: none;
+}
+.nav-links {
+    display: flex; gap: clamp(0.75rem, 2vw, 1.5rem);
+    list-style: none;
+}
+.nav-links a {
+    font-size: var(--small-size);
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    transition: color 0.3s;
+    position: relative;
+}
+.nav-links a.active { color: var(--accent-terracotta); }
+.nav-links a::after {
+    content: ''; position: absolute;
+    bottom: -4px; left: 0; width: 0; height: 2px;
+    background: var(--accent-terracotta);
+    transition: width 0.3s var(--ease-out-expo);
+}
+.nav-links a.active::after { width: 100%; }
+@media (max-width: 700px) {
+    .nav-links { display: none; }
+}
+
+/* === SECTION BASE === */
+.section {
+    padding: var(--section-padding);
+    min-height: 80vh;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+.section-inner {
+    max-width: var(--content-max);
+    margin: 0 auto; width: 100%;
+}
+
+/* === REVEAL ANIMATIONS === */
+.reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s var(--ease-out-expo), transform 0.7s var(--ease-out-expo);
+}
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+.reveal-delay-5 { transition-delay: 0.5s; }
+
+/* === SECTION 1: TITLE === */
+#title {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+#title::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+        linear-gradient(90deg, transparent 8%, rgba(194,65,12,0.03) 8%, rgba(194,65,12,0.03) 8.15%, transparent 8.15%),
+        linear-gradient(90deg, transparent 92%, rgba(194,65,12,0.03) 92%, rgba(194,65,12,0.03) 92.15%, transparent 92.15%);
+}
+.title-layout {
+    display: flex; align-items: center; gap: clamp(2rem, 6vw, 5rem);
+    width: 100%;
+}
+.title-left { flex: 1; position: relative; z-index: 2; }
+.title-right {
+    width: clamp(250px, 35vw, 420px);
+    height: clamp(350px, 55vh, 520px);
+    position: relative;
+}
+.title-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: var(--small-size);
+    font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent-terracotta);
+    margin-bottom: clamp(0.75rem, 2vh, 1.25rem);
+}
+.title-eyebrow::before {
+    content: ''; width: 24px; height: 2px;
+    background: var(--accent-terracotta);
+}
+.title-h1 {
+    font-family: var(--font-display);
+    font-size: var(--title-size);
+    font-weight: 400; line-height: 1.05;
+    color: var(--text);
+    margin-bottom: clamp(0.75rem, 2vh, 1.25rem);
+}
+.title-h1 em { font-style: italic; color: var(--accent-terracotta); }
+.title-subtitle {
+    font-size: clamp(0.95rem, 1.8vw, 1.2rem);
+    color: var(--text-secondary);
+    line-height: 1.6;
+    max-width: 520px;
+    margin-bottom: clamp(1.5rem, 3vh, 2.5rem);
+}
+.title-author {
+    display: flex; align-items: center; gap: 10px;
+    font-size: var(--small-size);
+    color: var(--text-secondary);
+}
+.title-author-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent-sage);
+}
+.orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); opacity: 0.25; pointer-events: none;
+}
+.orb-1 {
+    width: 350px; height: 350px; top: -15%; right: -10%;
+    background: radial-gradient(circle, #FBBF24 0%, transparent 70%);
+    animation: float-orb 14s ease-in-out infinite;
+}
+.orb-2 {
+    width: 250px; height: 250px; bottom: 5%; left: -5%;
+    background: radial-gradient(circle, #C2410C 0%, transparent 70%);
+    animation: float-orb 18s ease-in-out infinite reverse;
+}
+@keyframes float-orb {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(15px, -25px); }
+}
+
+/* Title wave — Style C inspired */
+.title-wave-preview { width: 100%; height: 100%; position: relative; }
+.title-wave-preview svg { width: 100%; height: 100%; }
+.title-wave-path {
+    fill: none; stroke: var(--accent-terracotta); stroke-width: 3;
+    stroke-linecap: round; opacity: 0.7;
+    stroke-dasharray: 1800; stroke-dashoffset: 1800;
+    animation: draw-title-wave 2.5s 0.8s ease-out forwards;
+}
+@keyframes draw-title-wave {
+    to { stroke-dashoffset: 0; }
+}
+
+@media (max-width: 800px) {
+    .title-layout { flex-direction: column; text-align: center; }
+    .title-right { width: 90%; height: 220px; }
+    .title-subtitle { margin-left: auto; margin-right: auto; }
+    .title-author { justify-content: center; }
+    .title-eyebrow { justify-content: center; }
+}
+
+/* === PHASE LABEL === */
+.phase-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: var(--small-size);
+    font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 6px 16px; border-radius: 100px;
+    margin-bottom: clamp(1rem, 2vh, 1.5rem);
+}
+.phase-label-1 { color: var(--accent-terracotta); background: var(--accent-terracotta-light); }
+.phase-label-2 { color: var(--accent-amber); background: var(--accent-amber-light); }
+.phase-label-3 { color: var(--accent-indigo); background: var(--accent-indigo-light); }
+
+.section-title {
+    font-family: var(--font-display);
+    font-size: var(--h2-size);
+    font-weight: 400; line-height: 1.15;
+    margin-bottom: clamp(0.5rem, 1vh, 0.75rem);
+}
+.section-subtitle {
+    font-size: clamp(0.9rem, 1.6vw, 1.1rem);
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin-bottom: clamp(1.5rem, 3vh, 2.5rem);
+}
+.subsection-title {
+    font-family: var(--font-display);
+    font-size: var(--h3-size);
+    font-weight: 400; line-height: 1.2;
+    margin-top: clamp(2.5rem, 5vh, 4rem);
+    margin-bottom: clamp(0.5rem, 1vh, 0.75rem);
+}
+.subsection-subtitle {
+    font-size: var(--body-size);
+    color: var(--text-secondary);
+    margin-bottom: clamp(1rem, 2vh, 1.5rem);
+}
+
+/* === CARD GRID === */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: clamp(1rem, 2vw, 1.5rem);
+    transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s;
+}
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+}
+.card-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    margin-bottom: clamp(0.5rem, 1vh, 0.75rem);
+}
+.card-icon-terracotta { background: var(--accent-terracotta-light); }
+.card-icon-sage { background: var(--accent-sage-light); }
+.card-icon-amber { background: var(--accent-amber-light); }
+.card-icon-indigo { background: var(--accent-indigo-light); }
+.card h4 {
+    font-size: clamp(0.85rem, 1.3vw, 1rem);
+    font-weight: 700; margin-bottom: 4px;
+}
+.card p {
+    font-size: var(--small-size);
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+/* === LEARNING SOURCES === */
+.learn-sources {
+    display: flex; flex-wrap: wrap; gap: clamp(0.5rem, 1vw, 0.75rem);
+    margin-top: clamp(1rem, 2vh, 1.5rem);
+}
+.learn-source {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: var(--small-size);
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.learn-source:hover {
+    border-color: var(--accent-terracotta);
+    color: var(--accent-terracotta);
+    background: var(--accent-terracotta-light);
+}
+.learn-source-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+}
+.learn-source-dot.dot-terracotta { background: var(--accent-terracotta); }
+.learn-source-dot.dot-sage { background: var(--accent-sage); }
+.learn-source-dot.dot-amber { background: var(--accent-amber); }
+.learn-source-dot.dot-indigo { background: var(--accent-indigo); }
+
+/* === PHASE 2: TWO-COLUMN COMPARISON === */
+.comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1rem, 2vw, 2rem);
+    margin-top: clamp(1rem, 2vh, 1.5rem);
+}
+@media (max-width: 700px) {
+    .comparison { grid-template-columns: 1fr; }
+}
+.comparison-col {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+}
+.comparison-col h3 {
+    font-family: var(--font-display);
+    font-size: var(--h3-size);
+    margin-bottom: clamp(0.75rem, 1.5vh, 1rem);
+    display: flex; align-items: center; gap: 8px;
+}
+.comparison-col h3 .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+}
+.dot-green { background: var(--accent-sage); }
+.dot-red { background: var(--accent-rose); }
+.comparison-item {
+    padding: clamp(0.5rem, 1vh, 0.75rem) 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+}
+.comparison-item:last-child { border-bottom: none; }
+.comparison-item-header {
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 500; font-size: var(--body-size);
+}
+.comparison-item-toggle {
+    font-size: 0.8rem; color: var(--text-muted);
+    transition: transform 0.3s;
+}
+.comparison-item.open .comparison-item-toggle { transform: rotate(180deg); }
+.comparison-item-detail {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s var(--ease-out-expo), padding 0.3s;
+    font-size: var(--small-size);
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+.comparison-item.open .comparison-item-detail {
+    max-height: 200px;
+    padding-top: 8px;
+}
+
+/* === SHIFT GRID === */
+.shift-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: clamp(0.75rem, 1.5vw, 1rem);
+    margin-top: clamp(1rem, 2vh, 1.5rem);
+}
+.shift-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: clamp(0.75rem, 1.5vw, 1rem);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+.shift-arrow {
+    color: var(--accent-amber);
+    font-weight: 700; font-size: 1.1rem;
+    flex-shrink: 0; margin-top: 2px;
+}
+.shift-item p {
+    font-size: var(--small-size);
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+.shift-item strong { color: var(--text); }
+
+/* === PHILOSOPHY CARDS === */
+.philosophy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
+    margin-top: clamp(1rem, 2vh, 1.5rem);
+}
+.philosophy-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    position: relative;
+    overflow: hidden;
+}
+.philosophy-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; width: 4px; height: 100%;
+}
+.philosophy-card:nth-child(1)::before { background: var(--accent-indigo); }
+.philosophy-card:nth-child(2)::before { background: var(--accent-terracotta); }
+.philosophy-card:nth-child(3)::before { background: var(--accent-sage); }
+.philosophy-card:nth-child(4)::before { background: var(--accent-amber); }
+.philosophy-card:nth-child(5)::before { background: var(--accent-sky); }
+.philosophy-card:nth-child(6)::before { background: var(--accent-rose); }
+.philosophy-card blockquote {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 2vw, 1.35rem);
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--text);
+    margin-bottom: clamp(0.4rem, 0.8vh, 0.6rem);
+}
+.philosophy-card .attribution {
+    font-size: var(--small-size);
+    color: var(--text-muted);
+    font-weight: 500;
+}
+.group-label {
+    font-size: var(--small-size);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: clamp(0.5rem, 1vh, 0.75rem);
+    margin-top: clamp(1.5rem, 3vh, 2rem);
+}
+.group-label:first-of-type { margin-top: 0; }
+
+/* === ALTITUDE GRAPH (inside Phase 3) === */
+.altitude-container {
+    width: 100%;
+    height: clamp(350px, 45vh, 500px);
+    position: relative;
+    margin-top: clamp(1.5rem, 3vh, 2.5rem);
+    background: var(--bg-alt);
+    border-radius: 16px;
+    padding: clamp(1rem, 2vw, 1.5rem);
+}
+.altitude-svg { width: 100%; height: 100%; }
+.altitude-annotation {
+    position: absolute;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: var(--small-size);
+    max-width: 220px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 10;
+}
+.altitude-annotation.show { opacity: 1; pointer-events: auto; }
+.altitude-annotation h5 {
+    font-weight: 700; margin-bottom: 4px;
+    font-size: clamp(0.75rem, 1.1vw, 0.9rem);
+}
+.altitude-annotation p {
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+/* === RADAR CHART === */
+.radar-container {
+    display: flex; align-items: center; gap: clamp(2rem, 5vw, 4rem);
+    margin-top: clamp(1.5rem, 3vh, 2.5rem);
+}
+.radar-canvas-wrap {
+    flex-shrink: 0;
+    width: clamp(280px, 40vw, 420px);
+    height: clamp(280px, 40vw, 420px);
+}
+.radar-canvas-wrap canvas { width: 100%; height: 100%; }
+.radar-info { flex: 1; }
+.radar-info h3 {
+    font-family: var(--font-display);
+    font-size: var(--h3-size);
+    margin-bottom: 8px;
+}
+.radar-info p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    font-size: var(--body-size);
+}
+.radar-legend {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: clamp(1rem, 2vh, 1.5rem);
+}
+.radar-legend-item {
+    font-size: var(--small-size);
+    padding: 4px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--card-bg);
+}
+.radar-legend-item:hover,
+.radar-legend-item.active {
+    border-color: var(--accent-terracotta);
+    color: var(--accent-terracotta);
+    background: var(--accent-terracotta-light);
+}
+@media (max-width: 800px) {
+    .radar-container { flex-direction: column; }
+    .radar-canvas-wrap { width: min(90vw, 350px); height: min(90vw, 350px); }
+}
+
+/* === CLOSE === */
+#close { text-align: center; background: var(--bg-alt); }
+.close-content { max-width: 600px; margin: 0 auto; }
+.close-tagline {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    font-style: italic;
+    color: var(--text);
+    margin-bottom: clamp(1rem, 2vh, 1.5rem);
+}
+.close-author {
+    font-size: var(--body-size);
+    color: var(--text-secondary);
+    margin-bottom: clamp(0.5rem, 1vh, 0.75rem);
+}
+.close-divider {
+    width: 60px; height: 2px;
+    background: var(--accent-terracotta);
+    margin: clamp(1.5rem, 3vh, 2rem) auto;
+}
+.close-footer {
+    font-size: var(--small-size);
+    color: var(--text-muted);
+}
+
+/* === INLINE EDITOR === */
+.edit-hotzone {
+    position: fixed; top: 0; left: 0;
+    width: 80px; height: 80px;
+    z-index: 10000; cursor: pointer;
+}
+.edit-toggle {
+    position: fixed; top: 12px; left: 12px;
+    width: 36px; height: 36px;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card-bg);
+    font-size: 1rem; cursor: pointer;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 10001;
+    display: flex; align-items: center; justify-content: center;
+}
+.edit-toggle.show,
+.edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-toggle.active {
+    background: var(--accent-terracotta);
+    color: white; border-color: var(--accent-terracotta);
+}
+[contenteditable="true"] {
+    outline: 2px dashed var(--accent-terracotta);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+/* === REDUCED MOTION === */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+    html { scroll-behavior: auto; }
+}
+@media (max-height: 700px) {
+    :root { --section-padding: clamp(2rem, 5vh, 3rem) clamp(1.5rem, 5vw, 4rem); }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Navigation -->
+<nav class="nav" id="mainNav">
+    <a href="#title" class="nav-brand">The Agentic Forward PM</a>
+    <ul class="nav-links">
+        <li><a href="#phase1" data-section="phase1">Explorer</a></li>
+        <li><a href="#phase2" data-section="phase2">Rebuilder</a></li>
+        <li><a href="#phase3" data-section="phase3">Elevated</a></li>
+        <li><a href="#assessment" data-section="assessment">Where Are You?</a></li>
+    </ul>
+</nav>
+
+<!-- Inline Editor -->
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Edit mode (E)">&#9998;</button>
+
+<!-- ============================================ -->
+<!-- SECTION 1: TITLE                             -->
+<!-- ============================================ -->
+<section class="section" id="title">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="section-inner">
+        <div class="title-layout">
+            <div class="title-left">
+                <div class="title-eyebrow reveal">Neal Zhang</div>
+                <h1 class="title-h1 reveal reveal-delay-1">The Agentic<br>Forward <em>PM</em></h1>
+                <p class="title-subtitle reveal reveal-delay-2">How product managers evolve from AI tourists to system thinkers &mdash; and why the calm phase is where leverage lives.</p>
+                <div class="title-author reveal reveal-delay-3">
+                    <span class="title-author-dot"></span>
+                    <span>Product Manager, Microsoft &middot; 2026</span>
+                </div>
+            </div>
+            <div class="title-right reveal reveal-delay-4">
+                <div class="title-wave-preview">
+                    <svg viewBox="0 0 500 500" preserveAspectRatio="xMidYMid meet">
+                        <line x1="10" y1="50" x2="490" y2="50" stroke="#312E81" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.35"/>
+                        <line x1="10" y1="250" x2="490" y2="250" stroke="#D97706" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.35"/>
+                        <line x1="10" y1="450" x2="490" y2="450" stroke="#C2410C" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.35"/>
+                        <text x="490" y="42" font-size="11" fill="#312E81" font-family="DM Sans, sans-serif" text-anchor="end" font-weight="700">10,000 ft &mdash; Think</text>
+                        <text x="490" y="242" font-size="11" fill="#D97706" font-family="DM Sans, sans-serif" text-anchor="end" font-weight="700">5,000 ft &mdash; See</text>
+                        <text x="490" y="442" font-size="11" fill="#C2410C" font-family="DM Sans, sans-serif" text-anchor="end" font-weight="700">1,000 ft &mdash; Do</text>
+                        <path class="title-wave-path" d="M15,450 C40,450 65,400 90,300 C115,180 135,70 160,50 C180,35 195,50 210,100 C235,200 260,370 285,450 C305,470 320,450 340,370 C365,250 385,100 410,50 C430,25 445,40 460,100 C475,170 485,250 490,300" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 2: PHASE 1 — THE EXPLORER            -->
+<!-- ============================================ -->
+<section class="section" id="phase1">
+    <div class="section-inner">
+        <div class="phase-label phase-label-1 reveal">Phase 1</div>
+        <h2 class="section-title reveal reveal-delay-1">The Explorer</h2>
+        <p class="section-subtitle reveal reveal-delay-2">You hear about ChatGPT, Claude Code, Codex, Cursor. You start using them. You have fun.</p>
+
+
+        <h3 class="subsection-title reveal">Your Daily Routine</h3>
+        <div class="card-grid">
+            <div class="card reveal">
+                <div class="card-icon card-icon-terracotta">&#127912;</div>
+                <h4>Try Everything</h4>
+                <p>GUI-driven flow. Desktop apps, VS Code, intuitive interfaces. You try ChatGPT, Claude, Cursor, Codex. Everything excites you. Local folders everywhere.</p>
+            </div>
+            <div class="card reveal reveal-delay-1">
+                <div class="card-icon card-icon-sage">&#9993;</div>
+                <h4>Rewrite Everything</h4>
+                <p>Emails, school plans, reports. Financial models, customer feedback summaries, weekly summaries. You ask AI all the questions you ever had.</p>
+            </div>
+            <div class="card reveal reveal-delay-2">
+                <div class="card-icon card-icon-amber">&#128218;</div>
+                <h4>Learn Everything</h4>
+                <p>Workshops, courses, NotebookLM to translate them into content. Skills, plugins, agents &mdash; you try them all. Bookmark every post and article.</p>
+            </div>
+            <div class="card reveal reveal-delay-3">
+                <div class="card-icon card-icon-indigo">&#9889;</div>
+                <h4>Automate &amp; Output</h4>
+                <p>You automate repetitive work. You output more than ever. You demo and you shine. People notice what you're building. The excitement is real.</p>
+            </div>
+            <div class="card reveal reveal-delay-4">
+                <div class="card-icon card-icon-sage">&#129504;</div>
+                <h4>Second Brain</h4>
+                <p>Knowledge wiki, chief of staff, journal. You build your personal AI knowledge system. Cross-reference, synthesize, compound. The wiki grows.</p>
+            </div>
+            <div class="card reveal reveal-delay-5">
+                <div class="card-icon card-icon-terracotta">&#128260;</div>
+                <h4>Plan, Build, Eval</h4>
+                <p>You get into the loop &mdash; plan, build, evaluate, run until done with a human stamp. You build skills, review docs, write reports.</p>
+            </div>
+            <div class="card reveal">
+                <div class="card-icon card-icon-amber">&#128679;</div>
+                <h4>Hit the Walls</h4>
+                <p>Data access is your biggest blocker. Writing eval is your biggest blocker. Multi-tasking to do even more feels impossible. Frustration grows.</p>
+            </div>
+            <div class="card reveal reveal-delay-1">
+                <div class="card-icon card-icon-indigo">&#128640;</div>
+                <h4>Want More</h4>
+                <p>You want to multi-task, go faster, do more. You see the ceiling of Phase 1. You are ready for the next level.</p>
+            </div>
+        </div>
+
+        <!-- How You Learn: Phase 1 -->
+        <h3 class="subsection-title reveal">How You Learn</h3>
+        <p class="subsection-subtitle reveal">Follow creators, browse communities, attend everything.</p>
+        <div class="learn-sources reveal">
+            <a class="learn-source" href="https://www.superlinear.academy/c/say-hello/yage" target="_blank"><span class="learn-source-dot dot-terracotta"></span>Yage &mdash; Superlinear Academy</a>
+            <a class="learn-source" href="https://github.com/zarazhangrui" target="_blank"><span class="learn-source-dot dot-sage"></span>Zara Zhang &mdash; GitHub builder</a>
+            <a class="learn-source" href="https://www.xiaohongshu.com/explore" target="_blank"><span class="learn-source-dot dot-amber"></span>Little Rednote &mdash; browse &amp; discover</a>
+            <span class="learn-source"><span class="learn-source-dot dot-indigo"></span>Random workshops &amp; meetups</span>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 3: PHASE 2 — THE REBUILDER           -->
+<!-- ============================================ -->
+<section class="section" id="phase2">
+    <div class="section-inner">
+        <div class="phase-label phase-label-2 reveal">Phase 2</div>
+        <h2 class="section-title reveal reveal-delay-1">The Rebuilder</h2>
+        <p class="section-subtitle reveal reveal-delay-2">You overburned tokens, time, energy, brain cells. You built a lot. But you also found a lot of issues.</p>
+
+        <div class="comparison reveal reveal-delay-3">
+            <div class="comparison-col">
+                <h3><span class="dot dot-green"></span> What Works</h3>
+                <div class="comparison-item" onclick="this.classList.toggle('open')">
+                    <div class="comparison-item-header">Prototyping at speed <span class="comparison-item-toggle">&#9660;</span></div>
+                    <div class="comparison-item-detail">From idea to working prototype in hours, not weeks. Rapid iteration on UI, logic, data flows. The feedback loop is instant.</div>
+                </div>
+                <div class="comparison-item" onclick="this.classList.toggle('open')">
+                    <div class="comparison-item-header">Daily workflow automation <span class="comparison-item-toggle">&#9660;</span></div>
+                    <div class="comparison-item-detail">Email triage, meeting prep, status summaries, document drafting. The repetitive tasks evaporate. You reclaim hours per week.</div>
+                </div>
+                <div class="comparison-item" onclick="this.classList.toggle('open')">
+                    <div class="comparison-item-header">Knowledge synthesis <span class="comparison-item-toggle">&#9660;</span></div>
+                    <div class="comparison-item-detail">Cross-referencing signals across channels, docs, and conversations. Finding patterns humans miss. Building institutional memory.</div>
+                </div>
+            </div>
+            <div class="comparison-col">
+                <h3><span class="dot dot-red"></span> What Breaks</h3>
+                <div class="comparison-item" onclick="this.classList.toggle('open')">
+                    <div class="comparison-item-header">Data access &mdash; too little or too much <span class="comparison-item-toggle">&#9660;</span></div>
+                    <div class="comparison-item-detail">Either you can't reach the data you need, or you drown in context. Permission boundaries, API limits, and data silos create friction at every turn.</div>
+                </div>
+                <div class="comparison-item" onclick="this.classList.toggle('open')">
+                    <div class="comparison-item-header">Tooling fragility <span class="comparison-item-toggle">&#9660;</span></div>
+                    <div class="comparison-item-detail">MCP servers fail. Plugins break silently. Skills drift with model updates. The stack is fragile &mdash; one layer fails and the whole chain collapses.</div>
+                </div>
+                <div class="comparison-item" onclick="this.classList.toggle('open')">
+                    <div class="comparison-item-header">The drafted-vs-sent gap <span class="comparison-item-toggle">&#9660;</span></div>
+                    <div class="comparison-item-detail">What AI gives you, you cannot send as you. Every output needs human editing to match your voice, your judgment, your context.</div>
+                </div>
+                <div class="comparison-item" onclick="this.classList.toggle('open')">
+                    <div class="comparison-item-header">Judgment doesn't scale <span class="comparison-item-toggle">&#9660;</span></div>
+                    <div class="comparison-item-detail">Inputs scale. Outputs scale. But achievements don't. More tokens burned doesn't mean more impact.</div>
+                </div>
+                <div class="comparison-item" onclick="this.classList.toggle('open')">
+                    <div class="comparison-item-header">Single-user shape <span class="comparison-item-toggle">&#9660;</span></div>
+                    <div class="comparison-item-detail">You have fun, but nothing scales to a team or a product. You're building a toy or a demo &mdash; not a system.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- The Shift -->
+        <h3 class="subsection-title reveal">The Shift</h3>
+        <p class="subsection-subtitle reveal">So you change how you work.</p>
+        <div class="shift-grid">
+            <div class="shift-item reveal">
+                <span class="shift-arrow">&rarr;</span>
+                <p><strong>GUI to Terminal.</strong> You move to terminals because you can run 8+ sessions simultaneously. WSL, bash, multi-tasking.</p>
+            </div>
+            <div class="shift-item reveal reveal-delay-1">
+                <span class="shift-arrow">&rarr;</span>
+                <p><strong>Local to GitHub.</strong> Everything version-controlled. Every project has a repo, a README, instructions. Sessions are ledgered.</p>
+            </div>
+            <div class="shift-item reveal reveal-delay-2">
+                <span class="shift-arrow">&rarr;</span>
+                <p><strong>PPT to Markdown.</strong> You use .md and .html to talk about what you want to do. Static presentations become interactive websites.</p>
+            </div>
+            <div class="shift-item reveal reveal-delay-3">
+                <span class="shift-arrow">&rarr;</span>
+                <p><strong>Consumer to Creator.</strong> Write your own skills, agents, OS workflows. Build your own eval datasets, templates, personas.</p>
+            </div>
+            <div class="shift-item reveal reveal-delay-4">
+                <span class="shift-arrow">&rarr;</span>
+                <p><strong>Hobbyist to System Thinker.</strong> Every session starts with a project folder. Git pull, checkout, merge, commit daily. Agents know you more.</p>
+            </div>
+            <div class="shift-item reveal reveal-delay-5">
+                <span class="shift-arrow">&rarr;</span>
+                <p><strong>Read less, read better.</strong> You stop consuming everything. You start reading with purpose. Quality over quantity, depth over breadth.</p>
+            </div>
+        </div>
+
+        <!-- What You Do Daily -->
+        <h3 class="subsection-title reveal">What You Do Daily</h3>
+        <p class="subsection-subtitle reveal">The rebuilder's operating system.</p>
+        <div class="card-grid">
+            <div class="card reveal">
+                <div class="card-icon card-icon-amber">&#128187;</div>
+                <h4>8+ Terminals Open</h4>
+                <p>You run multiple Claude Code sessions simultaneously. Parallel workflows across different projects. Multitasking is your default mode.</p>
+            </div>
+            <div class="card reveal reveal-delay-1">
+                <div class="card-icon card-icon-sage">&#128202;</div>
+                <h4>Streamline Data Sources</h4>
+                <p>Focus on good data. Auto-ingest, auto-pipeline. Change habits to enable automated data flow. Quality in, quality out.</p>
+            </div>
+            <div class="card reveal reveal-delay-2">
+                <div class="card-icon card-icon-terracotta">&#128196;</div>
+                <h4>Markdown &amp; HTML Native</h4>
+                <p>Interactive docs, web presentations, living specifications. No more static PPT. Everything is code, everything is versionable.</p>
+            </div>
+            <div class="card reveal reveal-delay-3">
+                <div class="card-icon card-icon-indigo">&#129302;</div>
+                <h4>Multi-Agent Systems</h4>
+                <p>Create specialized agents: reviewer, researcher, architect, PM. Each with their own persona, tools, and domain expertise.</p>
+            </div>
+            <div class="card reveal reveal-delay-4">
+                <div class="card-icon card-icon-amber">&#127981;</div>
+                <h4>Build Like AI Labs</h4>
+                <p>Think what an AI PM at OpenAI or Anthropic does. Build evaluation systems, prompt libraries, agent orchestration. Ship like they ship.</p>
+            </div>
+            <div class="card reveal reveal-delay-5">
+                <div class="card-icon card-icon-sage">&#128101;</div>
+                <h4>Change Your Team</h4>
+                <p>Push your team and org to adopt agentic culture. New processes, new tools, new expectations. Culture change starts with you.</p>
+            </div>
+            <div class="card reveal">
+                <div class="card-icon card-icon-terracotta">&#127891;</div>
+                <h4>Synthesize &amp; Teach</h4>
+                <p>You distill what you've learned into frameworks and sessions. You teach others what took you months to figure out. Knowledge compounds when shared.</p>
+            </div>
+            <div class="card reveal reveal-delay-1">
+                <div class="card-icon card-icon-indigo">&#129300;</div>
+                <h4>Retro &amp; Reflect</h4>
+                <p>You step back and ask: why am I doing all of this? What's the point of 8 terminals and 50 agents? The questioning is where Phase 3 begins.</p>
+            </div>
+        </div>
+
+        <!-- How You Learn: Phase 2 -->
+        <h3 class="subsection-title reveal">How You Learn</h3>
+        <p class="subsection-subtitle reveal">Read papers. Write your own. Build teaching slides.</p>
+        <div class="learn-sources reveal">
+            <a class="learn-source" href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep" target="_blank"><span class="learn-source-dot dot-terracotta"></span>Auto-Research-in-Sleep</a>
+            <a class="learn-source" href="https://github.com/karpathy" target="_blank"><span class="learn-source-dot dot-sage"></span>Karpathy &mdash; first principles</a>
+            <a class="learn-source" href="https://www.anthropic.com/engineering/" target="_blank"><span class="learn-source-dot dot-indigo"></span>Anthropic Engineering</a>
+            <a class="learn-source" href="https://developers.openai.com/blog" target="_blank"><span class="learn-source-dot dot-amber"></span>OpenAI Developer Blog</a>
+            <a class="learn-source" href="https://developers.openai.com/cookbook/examples/partners/macro_evals_for_agentic_systems/macro_evals_for_agentic_systems" target="_blank"><span class="learn-source-dot dot-terracotta"></span>Macro Evals for Agentic Systems</a>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 4: PHASE 3 — THE ELEVATED            -->
+<!-- ============================================ -->
+<section class="section" id="phase3">
+    <div class="section-inner">
+        <div class="phase-label phase-label-3 reveal">Phase 3</div>
+        <h2 class="section-title reveal reveal-delay-1">The Elevated</h2>
+        <p class="section-subtitle reveal reveal-delay-2">You calm down. You know AI and agents are meant to serve you, not nerve you.</p>
+
+        <!-- On Ground -->
+        <div class="group-label reveal">On Ground &mdash; what you distill and use daily</div>
+        <div class="philosophy-grid">
+            <div class="philosophy-card reveal">
+                <blockquote>&ldquo;You are PM, not engineers. There are millions of great engineers. Do the right thing, not more things.&rdquo;</blockquote>
+                <div class="attribution">On identity</div>
+            </div>
+            <div class="philosophy-card reveal reveal-delay-1">
+                <blockquote>&ldquo;Deep gives you capabilities, levers, competitive advantages, dollars, and opportunities.&rdquo;</blockquote>
+                <div class="attribution">On focus</div>
+            </div>
+            <div class="philosophy-card reveal reveal-delay-2">
+                <blockquote>&ldquo;Deep means your taste &mdash; like eval &mdash; that others can't write and never think to write.&rdquo;</blockquote>
+                <div class="attribution">On taste</div>
+            </div>
+        </div>
+
+        <!-- In Air -->
+        <div class="group-label reveal">In Air &mdash; what you teach and change</div>
+        <div class="philosophy-grid">
+            <div class="philosophy-card reveal">
+                <blockquote>&ldquo;You can't do this alone. You start to teach. Share knowledge, run sessions, mentor others who are in Phase 1.&rdquo;</blockquote>
+                <div class="attribution">On teaching</div>
+            </div>
+            <div class="philosophy-card reveal reveal-delay-1">
+                <blockquote>&ldquo;You change yourself first, then your team, then your org. Culture shifts from the inside out.&rdquo;</blockquote>
+                <div class="attribution">On change</div>
+            </div>
+            <div class="philosophy-card reveal reveal-delay-2">
+                <blockquote>&ldquo;Focus on things that help your work, your life, and yourself live and work better &mdash; but not worse.&rdquo;</blockquote>
+                <div class="attribution">On purpose</div>
+            </div>
+        </div>
+
+        <!-- How You Learn: Phase 3 -->
+        <h3 class="subsection-title reveal">How You Learn</h3>
+        <p class="subsection-subtitle reveal">You write, contribute, teach, and build at system level.</p>
+        <div class="learn-sources reveal">
+            <span class="learn-source"><span class="learn-source-dot dot-indigo"></span>File patents</span>
+            <span class="learn-source"><span class="learn-source-dot dot-terracotta"></span>Write papers &amp; courses</span>
+            <span class="learn-source"><span class="learn-source-dot dot-sage"></span>Teach on-team &amp; in-company</span>
+            <span class="learn-source"><span class="learn-source-dot dot-amber"></span>Contribute to industry</span>
+            <span class="learn-source"><span class="learn-source-dot dot-indigo"></span>Build at system level</span>
+        </div>
+
+        <!-- Altitude Graph (merged into Phase 3) -->
+        <h3 class="subsection-title reveal">The Altitude of Learning</h3>
+        <p class="subsection-subtitle reveal">Learning is like a wave. The higher you go, the less you see &mdash; but the more you think.</p>
+
+        <div class="altitude-container reveal" id="altitudeContainer">
+            <svg class="altitude-svg" id="altitudeSvg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet">
+                <line x1="80" y1="60" x2="950" y2="60" stroke="#312E81" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.3"/>
+                <line x1="80" y1="250" x2="950" y2="250" stroke="#D97706" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.3"/>
+                <line x1="80" y1="430" x2="950" y2="430" stroke="#C2410C" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.3"/>
+                <text x="70" y="52" font-size="13" fill="#312E81" font-family="DM Sans, sans-serif" text-anchor="end" font-weight="700">10,000 ft</text>
+                <text x="70" y="68" font-size="10" fill="#312E81" font-family="DM Sans, sans-serif" text-anchor="end" opacity="0.6">Think the most</text>
+                <text x="70" y="242" font-size="13" fill="#D97706" font-family="DM Sans, sans-serif" text-anchor="end" font-weight="700">5,000 ft</text>
+                <text x="70" y="258" font-size="10" fill="#D97706" font-family="DM Sans, sans-serif" text-anchor="end" opacity="0.6">See up &amp; down</text>
+                <text x="70" y="422" font-size="13" fill="#C2410C" font-family="DM Sans, sans-serif" text-anchor="end" font-weight="700">1,000 ft</text>
+                <text x="70" y="438" font-size="10" fill="#C2410C" font-family="DM Sans, sans-serif" text-anchor="end" opacity="0.6">Do the most</text>
+                <path id="altitudeWave"
+                    d="M100,430 C150,430 200,400 260,300 C320,200 360,80 420,60 C480,40 510,80 540,150 C600,300 640,400 700,430 C740,445 770,430 800,350 C830,270 860,150 900,80"
+                    fill="none" stroke="var(--accent-terracotta)" stroke-width="3" stroke-linecap="round"
+                    stroke-dasharray="2000" stroke-dashoffset="2000"/>
+                <g id="intersectionZones"></g>
+                <g id="hoverPoints"></g>
+            </svg>
+            <div class="altitude-annotation" id="ann-low">
+                <h5>1,000 ft &mdash; The Doer</h5>
+                <p>Close to the ground. You see a lot, you do a lot. Hands-on, building, experimenting. Every tool is new and exciting.</p>
+            </div>
+            <div class="altitude-annotation" id="ann-mid">
+                <h5>5,000 ft &mdash; The Observer</h5>
+                <p>You see less but think more. You start seeing the top (what should happen) and the bottom (what is happening). Patterns emerge.</p>
+            </div>
+            <div class="altitude-annotation" id="ann-high">
+                <h5>10,000 ft &mdash; The Strategist</h5>
+                <p>Few reach here. You see the least but think the most. You find the exact point where altitude meets impact.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 5: WHERE ARE YOU? (RADAR CHART)      -->
+<!-- ============================================ -->
+<section class="section" id="assessment">
+    <div class="section-inner">
+        <h2 class="section-title reveal">Where Are You?</h2>
+        <p class="section-subtitle reveal reveal-delay-1">Seven capabilities of the agentic-forward PM. Click each to explore.</p>
+        <div class="radar-container">
+            <div class="radar-canvas-wrap reveal reveal-delay-2">
+                <canvas id="radarCanvas" width="840" height="840"></canvas>
+            </div>
+            <div class="radar-info reveal reveal-delay-3">
+                <h3 id="radarTitle">Select a capability</h3>
+                <p id="radarDescription">Click any point on the chart or use the labels below to learn what each capability means for the agentic-forward PM.</p>
+                <div class="radar-legend" id="radarLegend"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================ -->
+<!-- SECTION 6: CLOSE                             -->
+<!-- ============================================ -->
+<section class="section" id="close">
+    <div class="section-inner">
+        <div class="close-content reveal">
+            <p class="close-tagline">&ldquo;Do the right thing, not more things.&rdquo;</p>
+            <p class="close-author">Neal Zhang &middot; Product Manager, Microsoft</p>
+            <div class="close-divider"></div>
+            <p class="close-footer">Built with agents, for humans. &middot; 2026</p>
+        </div>
+    </div>
+</section>
+
+<script>
+/* === SCROLL CONTROLLER === */
+class ScrollController {
+    constructor() {
+        this.sections = document.querySelectorAll('.section');
+        this.navLinks = document.querySelectorAll('.nav-links a');
+        this.nav = document.getElementById('mainNav');
+        this.progressBar = document.getElementById('progressBar');
+        this.setupIntersectionObserver();
+        this.setupScrollListener();
+    }
+    setupIntersectionObserver() {
+        const obs = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+                    if (entry.target.classList.contains('reveal')) entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+        this.sections.forEach(s => obs.observe(s));
+        document.querySelectorAll('.reveal').forEach(r => {
+            if (!r.closest('.section')) obs.observe(r);
+        });
+    }
+    setupScrollListener() {
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                requestAnimationFrame(() => {
+                    this.updateProgress();
+                    this.updateNav();
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        });
+    }
+    updateProgress() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        this.progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+        this.nav.classList.toggle('visible', scrollTop > 200);
+    }
+    updateNav() {
+        let current = '';
+        this.sections.forEach(section => {
+            if (window.scrollY >= section.offsetTop - 200) current = section.id;
+        });
+        this.navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('data-section') === current);
+        });
+    }
+}
+
+/* === ALTITUDE GRAPH === */
+class AltitudeGraph {
+    constructor() {
+        this.container = document.getElementById('altitudeContainer');
+        if (!this.container) return;
+        this.wave = document.getElementById('altitudeWave');
+        this.svg = document.getElementById('altitudeSvg');
+        this.drawn = false;
+        this.annotations = {
+            low: { el: document.getElementById('ann-low'), x: 180, y: 380 },
+            mid: { el: document.getElementById('ann-mid'), x: 480, y: 100 },
+            high: { el: document.getElementById('ann-high'), x: 860, y: 30 }
+        };
+        this.setupObserver();
+        this.setupHoverPoints();
+    }
+    setupObserver() {
+        const obs = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !this.drawn) {
+                    this.drawn = true;
+                    this.animateWave();
+                }
+            });
+        }, { threshold: 0.3 });
+        obs.observe(this.container);
+    }
+    animateWave() {
+        const length = this.wave.getTotalLength();
+        this.wave.style.strokeDasharray = length;
+        this.wave.style.strokeDashoffset = length;
+        this.wave.style.transition = 'stroke-dashoffset 2.5s ease-out';
+        requestAnimationFrame(() => { this.wave.style.strokeDashoffset = '0'; });
+        this.drawIntersectionZones();
+    }
+    drawIntersectionZones() {
+        const g = document.getElementById('intersectionZones');
+        [
+            { cx: 180, cy: 430, color: '#C2410C', delay: 2600 },
+            { cx: 420, cy: 60, color: '#312E81', delay: 3000 },
+            { cx: 700, cy: 430, color: '#C2410C', delay: 3400 },
+            { cx: 900, cy: 80, color: '#312E81', delay: 3600 }
+        ].forEach(z => {
+            setTimeout(() => {
+                const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                c.setAttribute('cx', z.cx); c.setAttribute('cy', z.cy);
+                c.setAttribute('r', '0'); c.setAttribute('fill', z.color);
+                c.setAttribute('opacity', '0.6');
+                c.style.transition = 'r 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+                g.appendChild(c);
+                requestAnimationFrame(() => c.setAttribute('r', '8'));
+            }, z.delay);
+        });
+    }
+    setupHoverPoints() {
+        const pts = [
+            { key: 'low', cx: 180, cy: 430 },
+            { key: 'mid', cx: 420, cy: 60 },
+            { key: 'high', cx: 900, cy: 80 }
+        ];
+        const g = document.getElementById('hoverPoints');
+        pts.forEach(p => {
+            const hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            hit.setAttribute('cx', p.cx); hit.setAttribute('cy', p.cy);
+            hit.setAttribute('r', '30'); hit.setAttribute('fill', 'transparent');
+            hit.style.cursor = 'pointer';
+            g.appendChild(hit);
+            hit.addEventListener('mouseenter', () => this.showAnn(p.key));
+            hit.addEventListener('mouseleave', () => this.hideAnn(p.key));
+            hit.addEventListener('click', () => this.annotations[p.key].el.classList.toggle('show'));
+        });
+    }
+    showAnn(key) {
+        const ann = this.annotations[key];
+        const cr = this.container.getBoundingClientRect();
+        const sr = this.svg.getBoundingClientRect();
+        let left = ann.x * (sr.width / 1000) + sr.left - cr.left;
+        let top = ann.y * (sr.height / 500) + sr.top - cr.top;
+        if (left + 220 > cr.width) left -= 230;
+        if (top < 10) top = 20;
+        ann.el.style.left = left + 'px';
+        ann.el.style.top = top + 'px';
+        ann.el.classList.add('show');
+    }
+    hideAnn(key) { this.annotations[key].el.classList.remove('show'); }
+}
+
+/* === RADAR CHART === */
+class RadarChart {
+    constructor(id) {
+        this.canvas = document.getElementById(id);
+        this.ctx = this.canvas.getContext('2d');
+        this.cx = 420; this.cy = 420; this.r = 300;
+        this.active = -1;
+        this.caps = [
+            { name: 'Daily Intelligence', value: 0.85, desc: 'Automated morning triage: email summaries, calendar prep, channel digests, priority signals — all synthesized before you open your laptop.' },
+            { name: 'Meeting Prep & Capture', value: 0.75, desc: 'AI-generated agendas from context, real-time transcript processing, auto-extracted action items, follow-up drafts ready within minutes.' },
+            { name: 'Agentic Drafting', value: 0.7, desc: 'Drafts that sound like you, not AI. Emails, specs, reviews, status updates — all grounded in your voice, your context, your judgment.' },
+            { name: 'People Intelligence', value: 0.6, desc: 'Understanding stakeholder preferences, communication patterns, org dynamics. Knowing who to loop in, who decides, who blocks.' },
+            { name: 'Strategic Synthesis', value: 0.5, desc: 'Connecting signals across channels, documents, and conversations into strategic insights. Pattern recognition at org scale.' },
+            { name: 'Auto E2E Build', value: 0.4, desc: 'From idea to production: spec generation, implementation plan, code, tests, PR, deploy. The full loop with human gates at key moments.' },
+            { name: 'Operational Hygiene', value: 0.65, desc: 'Git workflows, session ledgers, project structure, eval datasets, documentation. The invisible infrastructure that makes everything else work.' }
+        ];
+        this.colors = ['#C2410C', '#D97706', '#4D7C5E', '#312E81', '#0284C7', '#BE123C', '#7C3AED'];
+        this.setupLegend();
+        this.canvas.addEventListener('click', (e) => {
+            const rect = this.canvas.getBoundingClientRect();
+            const sx = this.canvas.width / rect.width, sy = this.canvas.height / rect.height;
+            const x = (e.clientX - rect.left) * sx, y = (e.clientY - rect.top) * sy;
+            const n = this.caps.length;
+            for (let i = 0; i < n; i++) {
+                const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+                const px = this.cx + Math.cos(a) * this.r * this.caps[i].value;
+                const py = this.cy + Math.sin(a) * this.r * this.caps[i].value;
+                if (Math.hypot(x - px, y - py) < 30) { this.select(i); return; }
+            }
+        });
+        this.canvas.style.cursor = 'pointer';
+        this.draw();
+    }
+    setupLegend() {
+        const leg = document.getElementById('radarLegend');
+        this.caps.forEach((c, i) => {
+            const s = document.createElement('span');
+            s.className = 'radar-legend-item'; s.textContent = c.name;
+            s.addEventListener('click', () => this.select(i));
+            leg.appendChild(s);
+        });
+    }
+    select(i) {
+        this.active = i;
+        document.getElementById('radarTitle').textContent = this.caps[i].name;
+        document.getElementById('radarDescription').textContent = this.caps[i].desc;
+        document.querySelectorAll('.radar-legend-item').forEach((el, j) => el.classList.toggle('active', j === i));
+        this.draw();
+    }
+    draw() {
+        const ctx = this.ctx, n = this.caps.length, cx = this.cx, cy = this.cy, r = this.r;
+        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        for (let ring = 1; ring <= 5; ring++) {
+            ctx.beginPath();
+            const rr = (r * ring) / 5;
+            for (let i = 0; i <= n; i++) {
+                const a = (Math.PI * 2 * (i % n)) / n - Math.PI / 2;
+                i === 0 ? ctx.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr) : ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+            }
+            ctx.closePath(); ctx.strokeStyle = 'rgba(28,25,23,0.06)'; ctx.lineWidth = 1; ctx.stroke();
+        }
+        for (let i = 0; i < n; i++) {
+            const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+            ctx.beginPath(); ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+            ctx.strokeStyle = 'rgba(28,25,23,0.08)'; ctx.lineWidth = 1; ctx.stroke();
+        }
+        ctx.beginPath();
+        for (let i = 0; i <= n; i++) {
+            const idx = i % n, a = (Math.PI * 2 * idx) / n - Math.PI / 2;
+            const x = cx + Math.cos(a) * r * this.caps[idx].value;
+            const y = cy + Math.sin(a) * r * this.caps[idx].value;
+            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.closePath(); ctx.fillStyle = 'rgba(194,65,12,0.08)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(194,65,12,0.4)'; ctx.lineWidth = 2; ctx.stroke();
+        for (let i = 0; i < n; i++) {
+            const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+            const px = cx + Math.cos(a) * r * this.caps[i].value;
+            const py = cy + Math.sin(a) * r * this.caps[i].value;
+            ctx.beginPath(); ctx.arc(px, py, i === this.active ? 10 : 6, 0, Math.PI * 2);
+            ctx.fillStyle = i === this.active ? this.colors[i] : 'rgba(194,65,12,0.6)'; ctx.fill();
+            if (i === this.active) {
+                ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2);
+                ctx.strokeStyle = this.colors[i]; ctx.lineWidth = 2; ctx.globalAlpha = 0.3; ctx.stroke(); ctx.globalAlpha = 1;
+            }
+            const lx = cx + Math.cos(a) * (r + 30), ly = cy + Math.sin(a) * (r + 30);
+            ctx.font = i === this.active ? 'bold 13px DM Sans' : '12px DM Sans';
+            ctx.fillStyle = i === this.active ? this.colors[i] : '#78716C';
+            ctx.textAlign = Math.abs(Math.cos(a)) < 0.15 ? 'center' : (lx > cx ? 'left' : 'right');
+            ctx.textBaseline = 'middle';
+            const nm = this.caps[i].name;
+            if (nm.length > 18) {
+                const w = nm.split(' '), m = Math.ceil(w.length / 2);
+                ctx.fillText(w.slice(0, m).join(' '), lx, ly - 8);
+                ctx.fillText(w.slice(m).join(' '), lx, ly + 8);
+            } else ctx.fillText(nm, lx, ly);
+        }
+    }
+}
+
+/* === INLINE EDITOR === */
+class InlineEditor {
+    constructor() {
+        this.isActive = false;
+        this.editableElements = document.querySelectorAll('h1, h2, h3, h4, p, blockquote, .attribution, .close-footer, .close-tagline, .close-author');
+        const toggle = document.getElementById('editToggle');
+        const hotzone = document.getElementById('editHotzone');
+        let hideTimeout = null;
+        toggle.addEventListener('click', () => this.toggle());
+        hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); toggle.classList.add('show'); });
+        hotzone.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!this.isActive) toggle.classList.remove('show'); }, 400); });
+        toggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+        toggle.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!this.isActive) toggle.classList.remove('show'); }, 400); });
+        hotzone.addEventListener('click', () => this.toggle());
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable')) this.toggle();
+            if (e.ctrlKey && e.key === 's' && this.isActive) { e.preventDefault(); this.save(); }
+        });
+        this.loadSaved();
+    }
+    toggle() {
+        this.isActive = !this.isActive;
+        document.getElementById('editToggle').classList.toggle('active', this.isActive);
+        this.editableElements.forEach(el => { el.contentEditable = this.isActive ? 'true' : 'false'; });
+    }
+    save() {
+        const data = {};
+        this.editableElements.forEach((el, i) => { data['el_' + i] = el.innerHTML; });
+        localStorage.setItem('agentic-pm-edits', JSON.stringify(data));
+    }
+    loadSaved() {
+        const raw = localStorage.getItem('agentic-pm-edits');
+        if (!raw) return;
+        try {
+            const data = JSON.parse(raw);
+            this.editableElements.forEach((el, i) => { if (data['el_' + i]) el.innerHTML = data['el_' + i]; });
+        } catch (e) {}
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    new ScrollController();
+    new AltitudeGraph();
+    new RadarChart('radarCanvas');
+    new InlineEditor();
+});
+</script>
+</body>
+</html>
